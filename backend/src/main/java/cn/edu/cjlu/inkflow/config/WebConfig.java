@@ -11,7 +11,7 @@ public class WebConfig implements WebMvcConfigurer {
     private final AuthInterceptor authInterceptor;
     public WebConfig(AuthInterceptor authInterceptor) { this.authInterceptor = authInterceptor; }
     @Override public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(authInterceptor).addPathPatterns("/api/v1/**").excludePathPatterns("/api/v1/auth/login");
+        registry.addInterceptor(authInterceptor).addPathPatterns("/api/v1/**").excludePathPatterns("/api/v1/auth/login", "/api/v1/auth/register");
     }
     @Override public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**").allowedOriginPatterns("http://localhost:*", "http://127.0.0.1:*")

@@ -22,7 +22,7 @@
       <div class="pagination-wrap"><el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="total" v-model:current-page="query.page" v-model:page-size="query.size" :page-sizes="[10,20,50]" @change="fetchData" /></div>
     </section>
 
-    <el-dialog v-model="formVisible" :title="editing?'编辑科研项目':'新增科研项目'" width="720px" destroy-on-close>
+    <InkDialog tall v-model="formVisible" :title="editing?'编辑科研项目':'新增科研项目'" width="720px">
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
         <el-row :gutter="18"><el-col :span="12"><el-form-item label="项目编号" prop="projectId"><el-input v-model="form.projectId" :disabled="editing" placeholder="KY-2026-001" /></el-form-item></el-col><el-col :span="12"><el-form-item label="项目负责人" prop="leaderId"><el-select v-model="form.leaderId" filterable style="width:100%"><el-option v-for="u in users" :label="`${u.real_name}（${u.username}）`" :value="u.id" /></el-select></el-form-item></el-col></el-row>
         <el-form-item label="项目名称" prop="projectName"><el-input v-model="form.projectName" maxlength="100" show-word-limit placeholder="请输入科研项目名称" /></el-form-item>
@@ -32,7 +32,7 @@
         <el-form-item label="项目附件"><div class="upload-zone" style="width:100%"><div class="upload-zone__top"><div class="upload-zone__name"><Paperclip />{{ selectedFile?.name || form.attachment_name || '选择 PDF、DOC 或 DOCX 文件' }}</div><el-upload :auto-upload="false" :show-file-list="false" :on-change="fileChanged" accept=".pdf,.doc,.docx"><InkButton variant="ghost"><template #icon><Upload /></template>选择文件</InkButton></el-upload></div><div class="upload-zone__hint">文件不超过 50MB，保存项目后自动上传</div></div></el-form-item>
       </el-form>
       <template #footer><InkButton variant="ghost" @click="formVisible=false">取消</InkButton><InkButton :loading="saving" @click="save"><template #icon><Check /></template>保存项目</InkButton></template>
-    </el-dialog>
+    </InkDialog>
 
     <el-drawer v-model="detailVisible" size="650px" title="科研项目档案">
       <div v-loading="detailLoading" v-if="detail"><div class="detail-hero"><span class="detail-hero__code">{{ detail.project_id }}</span><h2>{{ detail.project_name }}</h2><div class="detail-hero__meta"><el-tag :type="categoryType(detail.category)" effect="plain">{{ detail.category }}</el-tag><span class="status-mark" :class="`status-${detail.status}`"><i></i>{{ detail.status }}</span></div></div>
@@ -52,6 +52,7 @@ import http, { download } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
 import PageHeader from '@/components/PageHeader.vue'
 import InkButton from '@/components/InkButton.vue'
+import InkDialog from '@/components/InkDialog.vue'
 const auth=useAuthStore();const router=useRouter();const route=useRoute()
 const categories=['国家级','省部级','横向','校级'];const statuses=['进行中','已结题','延期','终止']
 const query=reactive({keyword:'',category:'',status:'',sortBy:'start_date',sortOrder:'desc',page:1,size:10})

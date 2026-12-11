@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 const routes = [
   { path: '/login', component: () => import('@/views/LoginView.vue'), meta: { public: true } },
+  { path: '/register', component: () => import('@/views/RegisterView.vue'), meta: { public: true } },
   { path: '/', component: () => import('@/layouts/AdminLayout.vue'), children: [
     { path: '', redirect: '/dashboard' },
     { path: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: '山河总览', permission: 'dashboard:view' } },

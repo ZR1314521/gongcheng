@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -47,6 +48,27 @@ public class AuthController {
             logService.login(null, username, request, false);
             throw new BizException("用户名或密码错误，或账户已停用");
         } finally { UserSession.clear(); }
+    }
+
+    @PostMapping("/register")
+    @Transactional
+    public ApiResponse<Void> register(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        String username = Optional.ofNullable(body.get("username")).orElse("").trim();
+        String realName = Optional.ofNullable(body.get("realName")).orElse("").trim();
+        String password = Optional.ofNullable(body.get("password")).orElse("");
+        if (!username.matches("[a-zA-Z0-9_]{3,20}")) throw new BizException("用户名须为 3～20 位字母、数字或下划线");
+        if (realName.isEmpty() || realName.length() > 50) throw new BizException("姓名必填且不能超过 50 个字符");
+        if (password.length() < 8 || password.length() > 32) throw new BizException("密码长度须为 8～32 位");
+        if (!password.equals(body.get("confirmPassword"))) throw new BizException("两次输入的密码不一致");
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM sys_user WHERE username=?", Long.class, username) > 0) throw new BizException("用户名已被注册");
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM sys_role WHERE id=2 AND status=1", Long.class) == 0) throw new BizException("科研用户角色未启用，请联系管理员");
+        jdbc.update("INSERT INTO sys_user(username,password,real_name) VALUES(?,?,?)", username, encoder.encode(password), realName);
+        Long userId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        jdbc.update("INSERT INTO sys_user_role(user_id,role_id) VALUES(?,2)", userId);
+        UserSession.set(new UserSession(userId, username, realName, List.of("RESEARCHER"), Set.of()));
+        try { logService.record("认证", "注册", String.valueOf(userId), request); }
+        finally { UserSession.clear(); }
+        return ApiResponse.ok();
     }
 
     @GetMapping("/profile")
