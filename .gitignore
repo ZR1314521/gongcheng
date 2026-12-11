@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+storage/*
+!storage/papers/
+!storage/papers/inkflow-sample.pdf
+!storage/projects/
+!storage/projects/inkflow-project.pdf
+*.log
+.DS_Store
+.idea/
+.vscode/
+.env
+application-local.yml
+启动系统.cmd
+*.tsbuildinfo

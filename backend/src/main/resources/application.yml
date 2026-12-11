@@ -1,0 +1,26 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: inkflow-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/inkflow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+app:
+  jwt-secret: ${JWT_SECRET:inkflow-cjlu-2026-engineering-case-secret-key}
+  jwt-expire-hours: 12
+  storage: ${FILE_STORAGE:../storage}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  level:
+    root: info
